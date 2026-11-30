@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SuryaBaffet.id | Trading Journal & Macro Command Center</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#070A0F;--em:#10B981;--cr:#F43F5E;--am:#F59E0B;--cy:#06B6D4}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:#E5E9F0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.bg-grid{position:fixed;inset:0;z-index:-2;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px}
+.orb{position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.28;animation:drift 22s ease-in-out infinite alternate}
+.o1{width:420px;height:420px;background:var(--em);top:-120px;left:-100px}
+.o2{width:380px;height:380px;background:var(--cy);top:35%;right:-120px;animation-delay:-8s}
+.o3{width:340px;height:340px;background:var(--am);bottom:-120px;left:30%;animation-delay:-14s;opacity:.18}
+@keyframes drift{to{transform:translate(70px,50px) scale(1.18)}}
+.glass{background:rgba(15,20,30,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.07);border-radius:16px;transition:border-color .3s,box-shadow .3s}
+.glass:hover{border-color:rgba(6,182,212,.45);box-shadow:0 0 24px rgba(6,182,212,.12)}
+.marquee{display:flex;width:max-content;animation:scroll 45s linear infinite}
+.tick:hover .marquee{animation-play-state:paused}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--em);box-shadow:0 0 0 0 rgba(16,185,129,.7);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.fld{width:100%;background:rgba(7,10,15,.7);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:.55rem .75rem;font-size:.875rem;color:#E5E9F0;outline:none;transition:border-color .2s,box-shadow .2s}
+.fld:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(6,182,212,.18)}
+select.fld option{background:#0B1018}
+.lbl{display:block;font-size:.75rem;color:#8A94A6;margin-bottom:.3rem}
+.btn{border-radius:10px;padding:.5rem .9rem;font-size:.85rem;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;justify-content:center}
+.btn-cy{background:rgba(6,182,212,.12);color:var(--cy);border:1px solid rgba(6,182,212,.35)}
+.btn-cy:hover{background:rgba(6,182,212,.25)}
+.btn-am{background:var(--am);color:#1a1200}
+.btn-am:hover{filter:brightness(1.1)}
+.chip{font-size:.7rem;padding:.2rem .55rem;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:#9AA5B8;cursor:pointer;transition:all .2s}
+.chip:hover,.chip.on{border-color:var(--cy);color:var(--cy);background:rgba(6,182,212,.1)}
+.badge{font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:6px}
+.b-em{background:rgba(16,185,129,.15);color:var(--em)}
+.b-cr{background:rgba(244,63,94,.15);color:var(--cr)}
+.b-am{background:rgba(245,158,11,.15);color:var(--am)}
+.b-cy{background:rgba(6,182,212,.15);color:var(--cy)}
+.b-gr{background:rgba(255,255,255,.08);color:#9AA5B8}
+.tab{padding:.4rem .8rem;font-size:.78rem;border-radius:8px;color:#8A94A6;transition:all .2s;white-space:nowrap}
+.tab.on{background:rgba(245,158,11,.14);color:var(--am)}
+.pane{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(3,5,8,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal.open{display:flex}
+.modal>div{max-height:90vh;overflow:auto;width:100%;animation:fade .25s ease}
+.pos-l.on{background:rgba(16,185,129,.18);color:var(--em);border-color:var(--em)}
+.pos-s.on{background:rgba(244,63,94,.18);color:var(--cr);border-color:var(--cr)}
+.pos{border:1px solid rgba(255,255,255,.1);color:#8A94A6}
+#toast{position:fixed;right:1rem;bottom:1rem;z-index:80;display:flex;flex-direction:column;gap:.5rem}
+.toast{padding:.65rem .9rem;border-radius:10px;font-size:.82rem;background:#0F1520;border:1px solid;animation:fade .25s ease}
+.spin{width:14px;height:14px;border:2px solid rgba(26,18,0,.3);border-top-color:#1a1200;border-radius:50%;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#243044;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#070A0F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SuryaBaffet">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+<div class="bg-grid"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<!-- Ticker -->
+<div class="tick border-b border-white/5 bg-black/40 backdrop-blur-md overflow-hidden">
+  <div class="marquee py-2 text-xs mono" id="ticker"></div>
+</div>
+
+<!-- Header -->
+<header class="max-w-7xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-2">
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Surya<span class="text-white">Baffet</span><span style="color:var(--am)">.id</span></h1>
+      <span class="pulse-dot" title="Snapshot data per 30 Nov 2026"></span>
+      <span id="modeBadge" class="badge b-gr ml-1">Lokal</span>
+    </div>
+    <p id="quote" class="text-xs sm:text-sm text-slate-400 mt-1 italic transition-opacity duration-700 max-w-xl"></p>
+  </div>
+  <button id="btnSettings" class="btn btn-cy" aria-label="Pengaturan API"><i data-lucide="settings" class="w-4 h-4"></i><span class="hidden sm:inline">Pengaturan API</span></button>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 pb-16">
+  <!-- Mobile tabs -->
+  <div class="lg:hidden flex gap-2 mb-4 glass p-1.5">
+    <button class="tab on flex-1" data-mt="journal">Jurnal</button>
+    <button class="tab flex-1" data-mt="radar">Macro Radar</button>
+  </div>
+
+  <!-- A: KPI + Equity -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3" id="kpis"></section>
+  <section class="glass p-4 mb-5">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="font-semibold text-sm">Kurva ekuitas</h2>
+      <span class="text-xs text-slate-400" id="eqNote"></span>
+    </div>
+    <div class="h-56 sm:h-64"><canvas id="eq"></canvas></div>
+  </section>
+
+  <div class="grid lg:grid-cols-3 gap-5">
+    <!-- B: Journal -->
+    <div class="lg:col-span-2 space-y-5" id="colJournal">
+      <form id="form" class="glass p-4 sm:p-5 space-y-4">
+        <h2 class="font-semibold">Jurnal baru</h2>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div><label class="lbl" for="pair">Pair / aset</label>
+            <input id="pair" class="fld" list="pairs" placeholder="XAUUSD" required>
+            <datalist id="pairs"><option>XAUUSD<option>BTCUSDT<option>EURUSD<option>BBCA<option>US10Y</datalist>
+            <div class="flex flex-wrap gap-1.5 mt-2" id="pairChips"></div></div>
+          <div><label class="lbl" for="kategori">Kategori aset</label>
+            <select id="kategori" class="fld"><option>Forex<option>Crypto<option>Saham<option>Obligasi<option>Komoditas</select></div>
+        </div>
+        <div><label class="lbl">Posisi</label>
+          <div class="grid grid-cols-2 gap-2" id="posisi">
+            <button type="button" data-v="Long" class="pos pos-l on btn">Long / Buy</button>
+            <button type="button" data-v="Short" class="pos pos-s btn">Short / Sell</button>
+          </div></div>
+        <div><label class="lbl" for="reason">Reason / confluence</label>
+          <textarea id="reason" rows="3" class="fld" placeholder="Kenapa entry di area ini?" required></textarea>
+          <div class="flex flex-wrap gap-1.5 mt-2" id="tags"></div></div>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div><label class="lbl" for="rr">Risk-to-reward</label><input id="rr" class="fld" placeholder="1:2.5 atau 2.5" required></div>
+          <div><label class="lbl" for="result">Result</label>
+            <select id="result" class="fld"><option>Win<option>Loss<option>Break Even</select></div>
+          <div><label class="lbl" for="pnl">PnL ($ / %)</label><input id="pnl" type="number" step="any" class="fld" placeholder="-120 atau 340" required></div>
+        </div>
+        <div><label class="lbl" for="link">Link area entry</label><input id="link" type="url" class="fld" placeholder="https://www.tradingview.com/x/..."></div>
+        <div><label class="lbl" for="lesson">Pelajaran yang diambil</label>
+          <textarea id="lesson" rows="3" class="fld" placeholder="Evaluasi psikologi dan eksekusi"></textarea></div>
+        <button id="btnSave" class="btn btn-am w-full sm:w-auto"><span id="saveTxt">Simpan jurnal</span></button>
+      </form>
+
+      <div class="glass p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row gap-2 sm:items-center justify-between mb-3">
+          <h2 class="font-semibold">Riwayat jurnal</h2>
+          <div class="flex gap-2 flex-wrap">
+            <input id="q" class="fld !w-40" placeholder="Cari pair / reason">
+            <select id="fCat" class="fld !w-32"><option value="">Semua aset<option>Forex<option>Crypto<option>Saham<option>Obligasi<option>Komoditas</select>
+            <select id="fRes" class="fld !w-32"><option value="">Semua result<option>Win<option>Loss<option>Break Even</select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm min-w-[560px]">
+            <thead class="text-left text-xs text-slate-400"><tr><th class="py-2">Pair</th><th>Posisi</th><th>RR</th><th>Result</th><th class="text-right">PnL</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="hidden text-center text-sm text-slate-400 py-8">Belum ada jurnal yang cocok. Ubah filter atau catat trade pertama di formulir di atas.</p>
+      </div>
+    </div>
+
+    <!-- C: Radar -->
+    <aside class="space-y-5" id="colRadar">
+      <div class="glass p-4">
+        <h2 class="font-semibold mb-3">Macro & geopolitical radar</h2>
+        <div class="flex gap-1 overflow-x-auto pb-2" id="newsTabs"></div>
+        <div class="space-y-3 mt-2 max-h-[640px] overflow-y-auto pr-1" id="news"></div>
+        <p class="text-[11px] text-slate-500 mt-3">Rangkuman dari sumber yang tertera per 30 Nov 2026 (bukan simulasi). Label dampak adalah penilaian editorial. Halaman statis tidak memperbarui diri; tautan sumber untuk membaca selengkapnya.</p>
+      </div>
+      <div class="glass p-4">
+        <h2 class="font-semibold mb-3">Kalender ekonomi</h2>
+        <div class="flex items-center justify-between gap-2 mb-1"><span class="text-xs text-slate-400">Pekan 30 Nov - 4 Des 2026 · <b class="text-slate-200">WITA (UTC+8)</b></span></div>
+        <div class="flex gap-1.5 flex-wrap mb-3" id="calChips"></div>
+        <div class="max-h-[560px] overflow-y-auto pr-1" id="cal"></div>
+        <p class="text-[11px] text-slate-500 mt-3">Jadwal dan konsensus dari ActionForex (GMT dikonversi ke WITA); warna impact memakai skala merah/oranye/kuning ala Forex Factory. Konfirmasi akhir di <a class="underline" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">forexfactory.com/calendar</a>. Berikutnya: keputusan FOMC 9 Des.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- Modals -->
+<div class="modal" id="mDetail"><div class="glass p-5 max-w-lg" id="detailBody"></div></div>
+<div class="modal" id="mChart"><div class="glass p-5 max-w-3xl" id="chartBody"></div></div>
+<div class="modal" id="mSet"><div class="glass p-5 max-w-lg">
+  <div class="flex justify-between items-center mb-3"><h3 class="font-semibold">Pengaturan API</h3><button class="text-slate-400 closeM" aria-label="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+  <label class="lbl" for="gasUrl">Google Apps Script Web App URL</label>
+  <input id="gasUrl" class="fld mono" placeholder="https://script.google.com/macros/s/.../exec">
+  <p class="text-xs text-slate-400 mt-2">Kosongkan untuk memakai penyimpanan lokal di browser (jurnal kosong di awal). GET memuat jurnal, POST menyimpan entri baru dengan payload <span class="mono">{ pair, kategori, posisi, reason, rr, result, pnl, link_chart, lesson }</span>.</p>
+  <div class="flex gap-2 mt-4"><button id="saveUrl" class="btn btn-am">Simpan URL</button><button id="testUrl" class="btn btn-cy">Muat ulang data</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+/* ---------- Config & data ---------- */
+const LS_URL='sb_gas_url', LS_DATA='sb_journal_v2';
+const QUOTES=[
+ 'Risiko datang dari ketidaktahuan akan apa yang sedang Anda lakukan. (Warren Buffett)',
+ 'Aturan nomor satu: jangan rugi. Aturan nomor dua: jangan lupa aturan nomor satu. (Warren Buffett)',
+ 'Jadilah takut ketika orang lain serakah, dan serakah ketika orang lain takut. (Warren Buffett)',
+ 'Harga adalah yang Anda bayar, nilai adalah yang Anda dapatkan. (Warren Buffett)',
+ 'Disiplin, bukan kecerdasan, yang membedakan hasil jangka panjang. (parafrase filosofi Buffett)'];
+/* Snapshot harga penutupan 27-29 Nov 2026 (bukan streaming). [nama, nilai, perubahan, arah, tanggal] */
+const TICKER=[
+ ['XAUUSD','3,671','+2.50% D',1,'27 Nov'],['XAGUSD','43.92','+6.0% D',1,'27 Nov'],
+ ['BRENT','95.44','-1.17% D',-1,'27 Nov'],['WTI','83.08','-0.72% D',-1,'27 Nov'],
+ ['BTC/USD','58,905','-2.0% 1W',-1,'29 Nov'],['DXY','104.035','+0.19% 1W',1,'27 Nov'],
+ ['US10Y','4.936%','-1.4bp 1W',-1,'27 Nov'],['US2Y','4.710%','+6.1bp 1W',1,'27 Nov'],
+ ['S&P 500','7,297.49','+5.60% 1W',1,'27 Nov'],['NASDAQ','24,129.50','+6.68% 1W',1,'27 Nov'],['DOW','50,780.07','+5.46% 1W',1,'27 Nov'],
+ ['IHSG','5,146.33','-3.71% 1W',-1,'20 Nov'],['USD/IDR','18,264','JISDOR',0,'17 Nov']];
+const TAGS=['BOS','FVG','Support/Resistance','Fundamental Catalyst','Divergence'];
+const DEMO=[]; // jurnal dimulai kosong
+/* Berita nyata, dirangkum ulang dari sumber tertera. [kategori, dampak, judul, ringkasan, sumber, tanggal, url] */
+const NEWS=[
+ ['Forex','High','Pasar menilai Fed hampir pasti naikkan suku bunga 9 Desember','CME FedWatch memberi probabilitas sekitar 98% untuk kenaikan 25 bps dari kisaran 3,75-4,00%. Core PCE Oktober 3,3% yoy dan PCE headline 3,8%; peluang kenaikan kedua pada 27 Januari naik ke sekitar 65%.','ActionForex','28 Nov 2026','https://www.actionforex.com/action-insight/market-overview/weekly-report/662359-good-week-in-a-bad-month-for-stocks-dow-leads-rebound-as-fed-hike-bets-and-dollar-strengthen/'],
+ ['Saham','High','Wall Street rebound tajam, tapi November tetap terburuk sejak 2008','Dalam pekan pendek Thanksgiving, S&P 500 naik 5,6%, Nasdaq 6,68% dan Dow 5,46% setelah aksi jual saham AI. S&P masih sekitar 7% dan Nasdaq 13% di bawah rekor; Dow menjadi indeks pertama yang memberi sinyal teknikal pembalikan.','ActionForex','28 Nov 2026','https://www.actionforex.com/action-insight/market-overview/weekly-report/662359-good-week-in-a-bad-month-for-stocks-dow-leads-rebound-as-fed-hike-bets-and-dollar-strengthen/'],
+ ['Saham','High','Beijing janji perkuat dukungan pasar modal, saham China melonjak','Janji State Council mendorong CSI 300 naik harian terbesar sejak Oktober 2024 dan STAR 50 sekitar 15%. Saham Asia lain ikut menguat: Nikkei +2,11%, KOSPI +4,34%.','ActionForex','27 Nov 2026','https://www.actionforex.com/action-insight/market-overview/662308-stocks-and-metals-rally-as-china-lifts-sentiment-but-fx-rebound-defies-monthly-trend/'],
+ ['Komoditas','High','Emas rebound ke $3.671 setelah anjlok ke $3.426 pada Rabu','Emas naik sekitar 2,5% dan perak lebih dari 6% ke sekitar $43,92 pada 27 Nov, memulihkan sebagian likuidasi di awal pekan. Tembaga ikut naik hampir 3,9%.','ActionForex','27 Nov 2026','https://www.actionforex.com/action-insight/market-overview/662308-stocks-and-metals-rally-as-china-lifts-sentiment-but-fx-rebound-defies-monthly-trend/'],
+ ['Komoditas','High','Brent catat kenaikan mingguan pertama November, OPEC+ rapat Minggu','Brent ditutup $95,44 dan WTI $83,08 pada 27 Nov. Brent naik sekitar 3% sepekan namun masih turun hampir 20% sepanjang November. OPEC+ diperkirakan menahan target produksi kuartal I 2027.','EnergyNow','27 Nov 2026','https://energynow.com/2026/11/oil-prices-fall-friday-as-markets-await-opec-decision-brent-posts-first-weekly-gain-in-november-wti-extends-losing-streak/'],
+ ['Geopolitik','High','Serangan tanker di Selat Hormuz jaga premi risiko energi','Ekspor minyak Teluk Oktober sekitar 18,4 juta bph, masih 26% di bawah level sebelum perang. IEA menyebut suplai melampaui permintaan pada Oktober untuk pertama kali sejak perang Iran dimulai.','Middle East Monitor','27 Nov 2026','https://www.middleeastmonitor.com/20261127-oil-gas-prices-fall-as-brent-trims-weekly-gains-ahead-of-opec-meeting/'],
+ ['Obligasi','Medium','Yield tenor pendek naik, kurva Treasury mendatar','Yield 2 tahun naik 6,1 bps ke 4,710% sementara 10 tahun turun tipis ke 4,936% (sempat 4,801%). Indeks dolar naik 0,19% ke 104,035 dan masih menguat sekitar 1,3% sepanjang November.','ActionForex','28 Nov 2026','https://www.actionforex.com/action-insight/market-overview/weekly-report/662359-good-week-in-a-bad-month-for-stocks-dow-leads-rebound-as-fed-hike-bets-and-dollar-strengthen/'],
+ ['Crypto','High','Bitcoin di bawah $60 ribu, arus keluar ETF spot November rekor','BTC diperdagangkan sekitar $58,9-59,5 ribu pada 29 Nov, turun hampir 27% dalam 30 hari. Arus keluar ETF spot AS November sekitar $5,78 miliar, terbesar sepanjang sejarah; indeks Fear & Greed 11 (extreme fear).','CEO Economy (crypto.news, Farside)','29 Nov 2026','https://ceoeconomy.com/article/bitcoin-etf-record-november-outflows-eight-day-streak'],
+ ['Forex','High','BI naikkan suku bunga 25 bps ke 6%; rupiah tertekan','Keputusan RDG 17-18 Nov di luar perkiraan sebagian analis yang memprediksi BI menahan. JISDOR 17 Nov di Rp18.264 per dolar AS, melemah sekitar 9,5% sejak awal tahun.','KabarBursa / Bisnis.com','18 Nov 2026','https://www.kabarbursa.com/market-hari-ini/simak-arah-ihsg-usai-bi-naikan-suku-bunga-acuan'],
+ ['Saham','Medium','IHSG turun 3,71% sepekan ke 5.146 setelah kenaikan BI Rate','Pada pekan 16-20 Nov IHSG ditutup di 5.146,33. Saham perbankan bereaksi negatif terhadap kenaikan suku bunga.','JawaPos','22 Nov 2026','https://www.jawapos.com/ekonomi/2611220182/sepekan-ekonomi-bi-rate-naik-rupiah-tertekan-ihsg-anjlok-hingga-pajak-seret'],
+ ['Forex','Medium','Tokyo Core CPI 2,9%, tertinggi dalam 16 bulan','Inflasi inti Tokyo November naik dari 2,6% ke 2,9% yoy, didorong energi (2,2% ke 9,5%), sedikit di bawah konsensus 3,0%. Core-core turun ke 2,5%. Pasar menanti rapat BoJ Desember.','ActionForex','Nov 2026','https://www.actionforex.com/live-comments/662248-tokyo-core-cpi-hits-16-month-high-at-2-9-but-underlying-inflation-eases/'],
+ ['Forex','Medium','Ekspektasi inflasi konsumen Zona Euro naik tajam','Survei ECB Oktober: ekspektasi 12 bulan naik dari 3,1% ke 3,5%; ekspektasi 5 tahun bertahan di rekor 2,5%. Rilis CPI flash November pada 1 Des jadi sorotan.','ActionForex','Nov 2026','https://www.actionforex.com/live-comments/662287-eurozone-inflation-expectations-rise-sharply-five-year-outlook-stays-at-record-high/'],
+ ['Forex','Low','IMF dukung bias pengetatan RBA','IMF memproyeksi inflasi Australia rata-rata 4,0% pada 2026 dan pertumbuhan melambat dari 1,9% ke 1,6%, dengan risiko dari harga energi.','ActionForex','Nov 2026','https://www.actionforex.com/live-comments/662251-imf-backs-rba-tightening-bias-as-inflation-risks-persist-despite-slowing-growth/'],
+ ['Geopolitik','Low','Parlemen Selandia Baru menggantung, koalisi kurang satu kursi','Hitungan resmi memberi koalisi National-ACT-NZ First 65 kursi, satu di bawah mayoritas. NZD/USD nyaris tidak bereaksi (sekitar 0,549).','ActionForex','Nov 2026','https://www.actionforex.com/action-insight/market-overview/662257-nz-hung-parliament-adds-slow-burning-risk-to-nzd-usd-as-dollar-remains-in-control/']
+];
+/* Kalender pekan 30 Nov - 4 Des 2026. Waktu disimpan dalam UTC/GMT lalu ditampilkan sebagai WITA (UTC+8).
+   [waktu UTC, mata uang, event, impact, forecast, previous] */
+const CAL=[
+ ['2026-11-29T23:50','JPY','Retail Sales y/y (Okt)','Medium','2.7%','2.3%'],
+ ['2026-11-29T23:50','JPY','Industrial Production m/m (Okt, P)','Medium','','2.0%'],
+ ['2026-11-30T01:30','CNY','NBS Manufacturing PMI (Nov)','Medium','49.4','49.3'],
+ ['2026-11-30T01:30','CNY','NBS Non-Manufacturing PMI (Nov)','Low','49.6','49.7'],
+ ['2026-11-30T07:00','CHF','GDP q/q (Q3)','Medium','','1.9%'],
+ ['2026-11-30T07:00','EUR','German Retail Sales m/m (Okt)','Low','1.6%','-2.0%'],
+ ['2026-11-30T13:00','EUR','German Prelim CPI m/m (Nov)','High','','-0.2%'],
+ ['2026-11-30T13:30','CAD','GDP m/m (Sep)','High','-0.1%','0.0%'],
+ ['2026-11-30T14:45','USD','Chicago PMI (Nov)','Medium','54.6','55.3'],
+ ['2026-11-30T23:30','JPY','Unemployment Rate (Okt)','Low','2.4%','2.4%'],
+ ['2026-11-30T23:50','JPY','Capital Spending y/y (Q3)','Low','4.3%','1.6%'],
+ ['2026-12-01T00:30','AUD','Building Permits m/m (Okt)','Low','-3.5%','5.1%'],
+ ['2026-12-01T01:45','CNY','RatingDog Manufacturing PMI (Nov)','Medium','51.6','52.0'],
+ ['2026-12-01T07:30','CHF','Retail Sales y/y (Okt)','Low','0.5%','1.6%'],
+ ['2026-12-01T08:55','EUR','German Final Manufacturing PMI (Nov)','Low','55.0','55.0'],
+ ['2026-12-01T09:00','EUR','Final Manufacturing PMI (Nov)','Low','52.9','52.9'],
+ ['2026-12-01T09:30','GBP','Final Manufacturing PMI (Nov)','Low','52.7','52.7'],
+ ['2026-12-01T10:00','EUR','CPI Flash Estimate y/y (Nov)','High','4.0%','4.0%'],
+ ['2026-12-01T10:00','EUR','Core CPI Flash Estimate y/y (Nov)','High','2.7%','2.6%'],
+ ['2026-12-01T14:45','USD','Final Manufacturing PMI (Nov)','Low','54.5','54.5'],
+ ['2026-12-01T15:00','USD','ISM Manufacturing PMI (Nov)','High','55.0','55.5'],
+ ['2026-12-01T15:00','USD','ISM Manufacturing Prices (Nov)','Low','71.0','75.2'],
+ ['2026-12-01T15:00','USD','JOLTS Job Openings (Okt)','Medium','7.49M','7.52M'],
+ ['2026-12-01T15:00','USD','Construction Spending m/m (Okt)','Low','0.8%','-1.9%'],
+ ['2026-12-01T21:45','NZD','Terms of Trade q/q (Q3)','Medium','3.5%','-9.0%'],
+ ['2026-12-02T00:30','AUD','GDP q/q (Q3)','High','0.5%','0.4%'],
+ ['2026-12-02T05:00','JPY','Consumer Confidence (Nov)','Low','34.7','35.0'],
+ ['2026-12-02T07:30','CHF','CPI m/m (Nov)','Medium','-0.3%','0.2%'],
+ ['2026-12-02T10:00','EUR','Unemployment Rate (Okt)','Low','6.5%','6.5%'],
+ ['2026-12-02T13:15','USD','ADP Non-Farm Employment Change (Nov)','High','80K','86K'],
+ ['2026-12-02T15:30','USD','Crude Oil Inventories','Medium','','1.1M'],
+ ['2026-12-03T00:30','AUD','Trade Balance (Okt)','Medium','1.51B','2.83B'],
+ ['2026-12-03T01:45','CNY','RatingDog Services PMI (Nov)','Medium','50.6','50.8'],
+ ['2026-12-03T08:55','EUR','German Final Services PMI (Nov)','Low','54.0','54.0'],
+ ['2026-12-03T09:00','EUR','Final Services PMI (Nov)','Low','51.2','51.2'],
+ ['2026-12-03T09:30','GBP','Final Services PMI (Nov)','Low','52.0','52.0'],
+ ['2026-12-03T13:30','USD','Unemployment Claims','High','195K','189K'],
+ ['2026-12-03T14:45','USD','Final Services PMI (Nov)','Low','54.7','54.7'],
+ ['2026-12-03T15:00','USD','ISM Services PMI (Nov)','High','54.5','54.5'],
+ ['2026-12-03T15:00','USD','ISM Services Prices (Nov)','Low','','73.0'],
+ ['2026-12-03T15:00','USD','Factory Orders m/m (Okt)','Medium','0.5%','1.8%'],
+ ['2026-12-03T15:30','USD','Natural Gas Storage','Low','','-24B'],
+ ['2026-12-04T09:30','GBP','Construction PMI (Nov)','Low','44.5','43.6'],
+ ['2026-12-04T10:00','EUR','Retail Sales m/m (Okt)','Medium','0.4%','-0.7%'],
+ ['2026-12-04T13:30','CAD','Employment Change (Nov)','High','20.3K','-4.7K'],
+ ['2026-12-04T13:30','CAD','Unemployment Rate (Nov)','High','6.6%','6.7%'],
+ ['2026-12-04T13:30','USD','Non-Farm Employment Change (Nov)','High','90K','165K'],
+ ['2026-12-04T13:30','USD','Unemployment Rate (Nov)','High','4.1%','4.1%'],
+ ['2026-12-04T13:30','USD','Average Hourly Earnings m/m (Nov)','High','0.3%','0.4%'],
+ ['2026-12-04T15:00','CAD','Ivey PMI (Nov)','Medium','58.0','58.3'],
+ ['2026-12-04T15:00','USD','Prelim UoM Consumer Sentiment (Des)','High','52.6','51.5'],
+ ['2026-12-04T15:00','USD','Prelim UoM Inflation Expectations (Des)','Medium','','3.7%']
+];
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const fmt=n=>(n>=0?'+':'-')+'$'+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const rrNum=r=>{const m=String(r).replace(',','.').match(/(\d+(\.\d+)?)\s*$/);return m?parseFloat(m[1]):0};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const icons=()=>window.lucide&&lucide.createIcons();
+function toast(msg,ok=true){const t=document.createElement('div');t.className='toast';t.style.borderColor=ok?'#10B981':'#F43F5E';t.style.color=ok?'#6EE7B7':'#FDA4AF';t.textContent=msg;$('#toast').append(t);setTimeout(()=>t.remove(),4000)}
+
+let journal=[], chart, fRes='', news='Semua', posisi='Long';
+
+/* ---------- Data layer (Apps Script / demo) ---------- */
+const gasUrl=()=>(lsGet(LS_URL,'')||'').trim();
+function normalize(r){return{tanggal:r.tanggal||r.timestamp||r.Timestamp||'',pair:r.pair||'',kategori:r.kategori||'',posisi:/short|sell/i.test(r.posisi)?'Short':'Long',reason:r.reason||'',rr:r.rr||'',result:r.result||'',pnl:parseFloat(r.pnl)||0,link_chart:r.link_chart||'',lesson:r.lesson||''}}
+async function loadData(){
+  const url=gasUrl();
+  $('#modeBadge').textContent=url?'Sheets':'Lokal';$('#modeBadge').className='badge ml-1 '+(url?'b-em':'b-gr');
+  if(url){
+    try{
+      const res=await fetch(url);
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const d=await res.json();
+      journal=(Array.isArray(d)?d:(d.data||d.rows||[])).map(normalize);
+      toast('Data dimuat dari Google Sheets ('+journal.length+' entri)');
+    }catch(e){
+      journal=[];toast('Gagal memuat Google Sheets: '+e.message+'. Periksa URL dan akses "Anyone" pada Web App.',false);
+    }
+  }else{
+    try{const s=lsGet(LS_DATA,null);journal=s?JSON.parse(s):[]}catch(e){journal=[]}
+  }
+  render();
+}
+async function saveEntry(data){
+  const url=gasUrl();
+  if(url){
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+  }
+  journal.push(normalize({...data,tanggal:new Date().toISOString().slice(0,10)}));
+  if(!url)lsSet(LS_DATA,JSON.stringify(journal));
+}
+
+/* ---------- Render ---------- */
+function stats(){
+  const n=journal.length,w=journal.filter(j=>j.result==='Win').length,pnl=journal.reduce((a,j)=>a+j.pnl,0);
+  const rrs=journal.map(j=>rrNum(j.rr)).filter(x=>x>0),avg=rrs.length?rrs.reduce((a,b)=>a+b,0)/rrs.length:0;
+  return{n,wr:n?w/n*100:0,avg,pnl};
+}
+function countUp(el,to,dec,prefix='',suffix=''){
+  const t0=performance.now(),d=900;
+  const step=t=>{const p=Math.min((t-t0)/d,1),e=1-Math.pow(1-p,3),v=to*e;
+    el.textContent=prefix+(prefix==='$'&&v<0?'-':'')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+suffix;
+    if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+function renderKpis(){
+  const s=stats(),items=[
+    ['Total trades',s.n,0,'','','target'],['Win rate',s.wr,1,'','%','trophy'],['Rata-rata RR',s.avg,2,'1:','','scale'],['Net PnL',s.pnl,2,'$','','wallet']];
+  $('#kpis').innerHTML=items.map((k,i)=>`<div class="glass p-4"><div class="flex items-center justify-between text-xs text-slate-400"><span>${k[0]}</span><i data-lucide="${k[5]}" class="w-4 h-4" style="color:var(--cy)"></i></div>
+    <div class="mt-2 text-2xl sm:text-3xl font-bold mono" id="k${i}" style="color:${i===3?(s.pnl>=0?'var(--em)':'var(--cr)'):'#fff'}">0</div></div>`).join('');
+  items.forEach((k,i)=>countUp($('#k'+i),k[1],k[2],k[3],k[4]));
+  icons();
+}
+function renderChart(){
+  let acc=0;const labels=journal.map((j,i)=>j.tanggal?String(j.tanggal).slice(5,10):'#'+(i+1)),data=journal.map(j=>(acc+=j.pnl,+acc.toFixed(2)));
+  $('#eqNote').textContent=journal.length?'Akumulasi '+fmt(acc):'Belum ada data';
+  const ctx=$('#eq').getContext('2d'),g=ctx.createLinearGradient(0,0,0,260);g.addColorStop(0,'rgba(16,185,129,.35)');g.addColorStop(1,'rgba(16,185,129,0)');
+  if(chart)chart.destroy();
+  if(!window.Chart)return;
+  chart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:'#10B981',backgroundColor:g,fill:true,tension:.35,borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#10B981',pointHoverRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:1600,easing:'easeOutQuart'},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' Ekuitas '+fmt(c.parsed.y)}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7B8599'}},y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#7B8599',callback:v=>'$'+v}}}}});
+}
+const resBadge=r=>r==='Win'?'b-em':r==='Loss'?'b-cr':'b-am';
+function renderRows(){
+  const q=$('#q').value.toLowerCase(),c=$('#fCat').value,r=$('#fRes').value;
+  const list=journal.map((j,i)=>({...j,i})).filter(j=>(!c||j.kategori===c)&&(!r||j.result===r)&&(!q||(j.pair+' '+j.reason).toLowerCase().includes(q))).reverse();
+  $('#empty').classList.toggle('hidden',list.length>0);$('#empty').textContent=journal.length?'Tidak ada jurnal yang cocok dengan filter.':'Belum ada data jurnal. Catat trade pertama di formulir di atas.';
+  $('#rows').innerHTML=list.map(j=>`<tr class="border-t border-white/5 hover:bg-white/[.03]">
+    <td class="py-2.5"><div class="font-semibold">${esc(j.pair)}</div><div class="text-xs text-slate-500">${esc(j.kategori)}${j.tanggal?' · '+esc(String(j.tanggal).slice(0,10)):''}</div></td>
+    <td><span class="badge ${j.posisi==='Long'?'b-em':'b-cr'}">${j.posisi==='Long'?'Long':'Short'}</span></td>
+    <td class="mono text-xs">${esc(j.rr)}</td>
+    <td><span class="badge ${resBadge(j.result)}">${esc(j.result)}</span></td>
+    <td class="text-right mono font-semibold" style="color:${j.pnl>0?'var(--em)':j.pnl<0?'var(--cr)':'var(--am)'}">${fmt(j.pnl)}</td>
+    <td class="text-right whitespace-nowrap"><button class="btn btn-cy !py-1 !px-2 !text-xs" data-chart="${j.i}">Lihat chart</button> <button class="btn btn-cy !py-1 !px-2 !text-xs" data-det="${j.i}">Detail</button></td></tr>`).join('');
+}
+function render(){renderKpis();renderChart();renderRows()}
+
+/* ---------- News & calendar ---------- */
+const impCls={High:'b-cr',Medium:'b-am',Low:'b-gr'};
+const catCls={Geopolitik:'b-cr',Saham:'b-cy',Obligasi:'b-am',Crypto:'b-em',Forex:'b-cy',Komoditas:'b-am'};
+function renderNews(){
+  const cats=['Semua','Geopolitik','Saham','Obligasi','Crypto','Forex','Komoditas'];
+  $('#newsTabs').innerHTML=cats.map(c=>`<button class="tab ${c===news?'on':''}" data-nc="${c}">${c}</button>`).join('');
+  const list=NEWS.filter(n=>news==='Semua'||n[0]===news);
+  $('#news').innerHTML=list.map(n=>{const u=safeUrl(n[6]);return `<article class="pane rounded-xl border border-white/5 bg-black/20 p-3 hover:border-cyan-500/30 transition">
+    <div class="flex gap-1.5 mb-1.5"><span class="badge ${catCls[n[0]]||'b-gr'}">${n[0]}</span><span class="badge ${impCls[n[1]]}">${n[1]==='High'?'High impact':n[1]}</span></div>
+    <h3 class="text-sm font-semibold leading-snug">${esc(n[2])}</h3><p class="text-xs text-slate-400 mt-1">${esc(n[3])}</p>
+    <div class="text-[11px] text-slate-500 mt-2">${esc(n[4])} · ${esc(n[5])}${u?` · <a class="underline hover:text-cyan-400" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Sumber</a>`:''}</div></article>`}).join('')||'<p class="text-sm text-slate-400">Tidak ada berita di kategori ini.</p>';
+}
+/* Kalender: UTC -> WITA (UTC+8), tidak bergantung zona waktu browser */
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const impDot={High:'#F43F5E',Medium:'#F97316',Low:'#EAB308'};
+let calF='Semua';
+const wita=iso=>new Date(Date.parse(iso+':00Z')+8*36e5);
+function renderCal(){
+  $('#calChips').innerHTML=['Semua','High','Medium','Low'].map(f=>`<button class="chip ${f===calF?'on':''}" data-cf="${f}">${f}</button>`).join('');
+  const now=Date.now(),today=wita(new Date().toISOString().slice(0,16)),tk=today.getUTCFullYear()+'-'+today.getUTCMonth()+'-'+today.getUTCDate();
+  const rows=CAL.filter(c=>calF==='Semua'||c[3]===calF).map(c=>({c,w:wita(c[0])})).sort((a,b)=>a.w-b.w);
+  let last='',html='';
+  rows.forEach(({c,w})=>{
+    const key=w.getUTCFullYear()+'-'+w.getUTCMonth()+'-'+w.getUTCDate();
+    if(key!==last){last=key;html+=`<div class="sticky top-0 z-10 py-1.5 text-xs font-semibold ${key===tk?'text-amber-400':'text-slate-300'}" style="background:rgba(11,16,24,.92)">${HARI[w.getUTCDay()]}, ${w.getUTCDate()} ${BLN[w.getUTCMonth()]} ${w.getUTCFullYear()}${key===tk?' · hari ini':''}</div>`}
+    const hm=String(w.getUTCHours()).padStart(2,'0')+':'+String(w.getUTCMinutes()).padStart(2,'0'),past=Date.parse(c[0]+':00Z')<now;
+    html+=`<div class="flex items-start gap-2 py-2 border-b border-white/5 text-sm" style="${past?'opacity:.45':''}">
+      <div class="mono text-xs text-slate-300 w-[3.1rem] shrink-0 pt-0.5">${hm}</div>
+      <span class="mt-1 w-2.5 h-2.5 rounded-full shrink-0" style="background:${impDot[c[3]]}" title="${c[3]} impact"></span>
+      <div class="min-w-0 flex-1"><div class="font-medium leading-snug"><span class="mono text-[11px] text-cyan-400 mr-1">${c[1]}</span>${esc(c[2])}</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Forecast ${esc(c[4])||'-'} · Previous ${esc(c[5])||'-'}</div></div>
+      <span class="badge ${impCls[c[3]]} shrink-0">${c[3]}</span></div>`});
+  $('#cal').innerHTML=html||'<p class="text-sm text-slate-400">Tidak ada event.</p>';
+}
+function renderTicker(){
+  const one=TICKER.map(t=>{const col=t[3]>0?'var(--em)':t[3]<0?'var(--cr)':'#9AA5B8',ar=t[3]>0?'▲':t[3]<0?'▼':'•';return `<span class="px-5 whitespace-nowrap"><b class="text-slate-200">${t[0]}</b> <span>${t[1]}</span> <span style="color:${col}">${ar} ${t[2]}</span> <span class="text-slate-600">${t[4]}</span></span>`}).join('');
+  const lead='<span class="px-5 whitespace-nowrap text-amber-400">Snapshot penutupan 17-29 Nov 2026 (D=harian, 1W=mingguan)</span>';
+  $('#ticker').innerHTML=lead+one+lead+one;
+}
+setInterval(renderCal,60000);
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-det],[data-chart],[data-nc],[data-cf],[data-mt],.closeM,.modal');
+  if(!t)return;
+  if(t.dataset.det!==undefined){const j=journal[+t.dataset.det];
+    $('#detailBody').innerHTML=`<div class="flex justify-between items-start mb-3"><div><h3 class="text-lg font-bold">${esc(j.pair)} <span class="badge ${j.posisi==='Long'?'b-em':'b-cr'} ml-1">${j.posisi}</span> <span class="badge ${resBadge(j.result)}">${esc(j.result)}</span></h3><div class="text-xs text-slate-400">${esc(j.kategori)} · RR ${esc(j.rr)} · <span class="mono">${fmt(j.pnl)}</span></div></div><button class="closeM text-slate-400" aria-label="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <h4 class="text-xs text-slate-400 mb-1">Reason / confluence</h4><p class="text-sm mb-4 whitespace-pre-wrap">${esc(j.reason)||'-'}</p><h4 class="text-xs text-slate-400 mb-1">Pelajaran yang diambil</h4><p class="text-sm whitespace-pre-wrap">${esc(j.lesson)||'-'}</p>`;
+    $('#mDetail').classList.add('open');icons();return}
+  if(t.dataset.chart!==undefined){const j=journal[+t.dataset.chart],u=safeUrl(j.link_chart);
+    if(!u){toast('Entri ini belum punya link chart. Tambahkan URL TradingView atau screenshot saat mencatat jurnal.',false);return}
+    const img=/\.(png|jpe?g|gif|webp)(\?.*)?$/i.test(u);
+    $('#chartBody').innerHTML=`<div class="flex justify-between items-center mb-3"><h3 class="font-bold">${esc(j.pair)}: area entry</h3><button class="closeM text-slate-400" aria-label="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    ${img?`<img src="${esc(u)}" alt="Chart ${esc(j.pair)}" class="rounded-lg w-full" onerror="this.outerHTML='<p class=&quot;text-sm text-slate-400&quot;>Gambar tidak bisa dimuat.</p>'">`:''}
+    <a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="btn btn-am mt-3">Buka di tab baru</a>`;
+    $('#mChart').classList.add('open');icons();return}
+  if(t.dataset.nc){news=t.dataset.nc;renderNews();return}
+  if(t.dataset.cf){calF=t.dataset.cf;renderCal();return}
+  if(t.dataset.mt){const m=t.dataset.mt;$$('[data-mt]').forEach(b=>b.classList.toggle('on',b===t));
+    $('#colJournal').classList.toggle('hidden',m!=='journal');$('#colRadar').classList.toggle('hidden',m!=='radar');
+    $('#colJournal').classList.toggle('lg:block',true);$('#colRadar').classList.toggle('lg:block',true);return}
+  if(t.classList.contains('closeM')||t.classList.contains('modal')){if(t.classList.contains('modal')&&e.target!==t)return;$$('.modal').forEach(m=>m.classList.remove('open'))}
+});
+$('#btnSettings').onclick=()=>{$('#gasUrl').value=gasUrl();$('#mSet').classList.add('open')};
+$('#saveUrl').onclick=()=>{const v=$('#gasUrl').value.trim();if(v&&!/^https:\/\/script\.google\.com\//.test(v)){toast('URL harus berawal dengan https://script.google.com/',false);return}
+  lsSet(LS_URL,v);$('#mSet').classList.remove('open');toast(v?'URL disimpan. Memuat data dari Sheets...':'Mode lokal aktif.');loadData()};
+$('#testUrl').onclick=()=>{lsSet(LS_URL,$('#gasUrl').value.trim());loadData()};
+$('#posisi').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;posisi=b.dataset.v;$$('#posisi button').forEach(x=>x.classList.toggle('on',x===b))};
+$('#tags').innerHTML=TAGS.map(t=>`<button type="button" class="chip" data-tag="${t}">+ ${t}</button>`).join('');
+$('#tags').onclick=e=>{const b=e.target.closest('[data-tag]');if(!b)return;const r=$('#reason');r.value=(r.value?r.value.replace(/[\s,]+$/,'')+', ':'')+b.dataset.tag;r.focus()};
+$('#pairChips').innerHTML=['XAUUSD','BTCUSDT','EURUSD','BBCA','US10Y'].map(t=>`<button type="button" class="chip" data-pair="${t}">${t}</button>`).join('');
+$('#pairChips').onclick=e=>{const b=e.target.closest('[data-pair]');if(b)$('#pair').value=b.dataset.pair};
+['q','fCat','fRes'].forEach(id=>$('#'+id).addEventListener('input',renderRows));
+$('#form').onsubmit=async e=>{
+  e.preventDefault();
+  const rrv=$('#rr').value.trim();if(!/^(\d+(\.\d+)?\s*:\s*)?\d+([.,]\d+)?$/.test(rrv)){toast('Format RR tidak valid. Contoh: 1:2.5 atau 2.5',false);return}
+  const data={pair:$('#pair').value.trim().toUpperCase(),kategori:$('#kategori').value,posisi,reason:$('#reason').value.trim(),rr:rrv,result:$('#result').value,pnl:parseFloat($('#pnl').value),link_chart:$('#link').value.trim(),lesson:$('#lesson').value.trim()};
+  const btn=$('#btnSave');btn.disabled=true;$('#saveTxt').innerHTML='<span class="spin"></span> Menyimpan...';
+  try{await saveEntry(data);toast('Jurnal tersimpan'+(gasUrl()?' ke Google Sheets':' (lokal)'));$('#form').reset();posisi='Long';$$('#posisi button').forEach((x,i)=>x.classList.toggle('on',i===0));render()}
+  catch(err){toast('Gagal menyimpan: '+err.message+'. Periksa koneksi dan URL Apps Script, lalu coba lagi.',false)}
+  finally{btn.disabled=false;$('#saveTxt').textContent='Simpan jurnal'}
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal').forEach(m=>m.classList.remove('open'))});
+
+/* Quote rotator */
+let qi=0;const qEl=$('#quote');qEl.textContent=QUOTES[0];
+setInterval(()=>{qEl.style.opacity=0;setTimeout(()=>{qi=(qi+1)%QUOTES.length;qEl.textContent=QUOTES[qi];qEl.style.opacity=1},700)},8000);
+
+/* Init */
+renderTicker();renderNews();renderCal();loadData();icons();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
